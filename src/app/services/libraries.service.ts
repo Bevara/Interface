@@ -3,6 +3,7 @@ import { MatChipEditedEvent, MatChipInputEvent, MatChipsModule } from '@angular/
 import { EventEmitter, Injectable } from '@angular/core';
 import { environment } from './../../environments/environment';
 import { vscode } from "../utilities/vscode";
+import { SOLVER } from '../solver';
 export type MediaSupport = 'image' | 'audio' | 'video';
 
 
@@ -50,13 +51,13 @@ export class LibrariesService {
   private recommendedExt : Recommended<any> = {};
 
   public using: Library[] = [{
-    id: "mm_solver_1.0.1",
-    name: "mm_solver_1.0.1.js",
+    id: SOLVER,
+    name: SOLVER + ".js",
     filters: [],
     description: "",
     help: "",
     support: [],
-    url: "../accessors/mm_solver_1.0.1.wasm",
+    url: "../accessors/" + SOLVER + ".js",
     sources:"https://api.github.com/repos/Bevara/solver/zipball/1",
     filter_source : {},
     licence_required : false,
@@ -65,13 +66,13 @@ export class LibrariesService {
     owner : "Bevara",
     repo : "solver"
   }, {
-    id: "mm_solver_1.0.1",
-    name: "mm_solver_1.0.1.wasm",
+    id: SOLVER,
+    name: SOLVER + ".wasm",
     filters: ["vout","aout","fout","fin","httpin","writeuf","writegen","wcdec","wcenc","webgrab","resample","reframer","compositor"],
     description: "",
     help: "",
     support: [],
-    url: "../accessors/mm_solver_1.0.1.js",
+    url: "../accessors/" + SOLVER + ".wasm",
     sources:"https://api.github.com/repos/Bevara/solver/zipball/1",
     filter_source:{
         "vout" : "out_video.c",

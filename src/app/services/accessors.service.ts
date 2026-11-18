@@ -12,6 +12,7 @@ import { MediainfoService } from './mediainfo.service';
 import { NGXLogger } from "ngx-logger";
 import { debug } from '../debug';
 import { AuthService } from './auth.service';
+import { SOLVER } from '../solver';
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +24,7 @@ export class AccessorsService {
   public not_supported = false;
   public filename = "";
   public isEmpty = false;
-  private _solver = "mm_solver_1.0.1";
+  private _solver = SOLVER;
   private _is_vscode = environment.vscode;
   public showModalNeedPreserve = false;
   public showModalNeedLogin = false;
