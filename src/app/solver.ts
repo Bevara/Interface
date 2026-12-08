@@ -5,4 +5,4 @@
  * the site had moved to the registry's builds, where the solver is
  * mm_solver_1.0.5 - so the sandbox loaded nothing. Bump it with the solver
  * (see Interface/player/solver/CMakeLists.txt, VERSION). */
-export const SOLVER = 'mm_solver_1.0.7';
+export const SOLVER = 'mm_solver_1.0.8';
