@@ -236,7 +236,7 @@ export class AccessorsService {
     this.libs._allLibs = [];
     for (const filename in libs) {
       const lib = libs[filename];
-      lib.url = environment.server_url + "/" + filename;
+      lib.url = (environment.unpublished.includes(filename) ? environment.unpublished_url : environment.server_url) + "/" + filename;
       lib.id = filename.replace('.wasm', '');
       this.libs._allLibs.push(lib);
     }

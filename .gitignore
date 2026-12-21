@@ -3,6 +3,7 @@
 # Compiled output
 /dist
 /build
+/build-web
 /tmp
 /out-tsc
 /bazel-out

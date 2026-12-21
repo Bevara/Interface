@@ -10,6 +10,8 @@ export const environment = {
   production: false,
   vscode:false,
   server_url : "https://bevara.ddns.net/player",
+  unpublished_url : "",
+  unpublished : [] as string[],
   cas_url : "https://bevara-auth.ddns.net",
   //auth_url : "http://192.168.1.120:5000",
   auth_url : "http://127.0.0.1:5000",

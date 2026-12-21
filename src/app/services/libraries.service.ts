@@ -57,7 +57,7 @@ export class LibrariesService {
     description: "",
     help: "",
     support: [],
-    url: "../accessors/" + SOLVER + ".js",
+    url: environment.server_url + "/" + SOLVER + ".js",
     sources:"https://api.github.com/repos/Bevara/solver/zipball/1",
     filter_source : {},
     licence_required : false,
@@ -72,7 +72,7 @@ export class LibrariesService {
     description: "",
     help: "",
     support: [],
-    url: "../accessors/" + SOLVER + ".wasm",
+    url: environment.server_url + "/" + SOLVER + ".wasm",
     sources:"https://api.github.com/repos/Bevara/solver/zipball/1",
     filter_source:{
         "vout" : "out_video.c",

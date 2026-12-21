@@ -11,7 +11,8 @@ export type Option = 'use-cache' | 'use-workers' | 'use-webcodecs' | 'data-autop
 })
 export class OptionsService {
   private _options: Option[] = [];
-  private _scriptDirectoryUrl = debug? "http://localhost:8081/" : environment.server_url +"/";
+  private _scriptDirectoryUrl = debug? "http://localhost:8081/" :
+    [environment.server_url, environment.unpublished_url].filter(url => url).map(url => url + "/").join(";");
   private _out = "rgba";
   private _is_vscode = environment.vscode;
 
