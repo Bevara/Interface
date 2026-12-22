@@ -129,7 +129,10 @@ export class TagsService {
         const exts = Object.keys(filter.extension);
 
         for (const ext of exts) {
-          this._recommendedExt[ext] = { "tag": filter.extension[ext] };
+          // Some manifests name the kind of media ("image") rather than the tag:
+          // <image is="…"> is no element, and nothing was decoded.
+          const tag = filter.extension[ext];
+          this._recommendedExt[ext] = { "tag": tag == "image" ? "img" : tag };
         }
       }
     }
