@@ -99,6 +99,11 @@ export class LibrariesService {
   public _slctLibs: Library[] = [];
   public _allLibs: Library[] = [];
   public licence_required = false;
+  // True once the user has changed the list of accessors. The recommended list
+  // only names what MediaInfo and the extension point at: a HEIC picture also
+  // needs the filter that puts its tiles together, a comic book the decoder of
+  // its pages. Until the list is changed, the solver finds the accessors itself.
+  public edited = false;
 
   _binaries: {
     [key:string]: string
@@ -106,6 +111,7 @@ export class LibrariesService {
 
 
   addLibraryStr(value: string): void {
+    this.edited = true;
     if (value && !this.hasLibStr(value)) {
       const newlib = this._allLibs.find(x => x.name == value);
       if (newlib)
@@ -116,6 +122,7 @@ export class LibrariesService {
   }
 
   addLibraryId(value: string): void {
+    this.edited = true;
     if (value && !this.hasLibStr(value)) {
       const newlib = this._allLibs.find(x => x.id == value);
       if (newlib)
@@ -136,6 +143,7 @@ export class LibrariesService {
   }
 
   removeLibStr(value: string): void {
+    this.edited = true;
     const names = this._slctLibs.map(x => x.name);
     const index = names.indexOf(value);
 
@@ -156,6 +164,7 @@ export class LibrariesService {
   }
 
   removeLibrary(library: Library): void {
+    this.edited = true;
     const index = this._slctLibs.indexOf(library);
 
     if (index >= 0) {
@@ -181,6 +190,7 @@ export class LibrariesService {
   }
 
   dropLibrary(event: CdkDragDrop<Library[]>) {
+    this.edited = true;
     moveItemInArray(this._slctLibs, event.previousIndex, event.currentIndex);
   }
 
@@ -194,11 +204,13 @@ export class LibrariesService {
   }
 
   addAll() {
+    this.edited = true;
     this._slctLibs = [...this._allLibs];
     this.updateService();
   }
 
   removeAll() {
+    this.edited = true;
     this._slctLibs = [];
     this.updateService();
   }
@@ -228,6 +240,7 @@ export class LibrariesService {
 
 
     this._slctLibs = this._allLibs.filter(x => libs.has(x.name));
+    this.edited = false;
   }
 
   get remain() {

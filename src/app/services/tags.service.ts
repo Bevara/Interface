@@ -39,7 +39,9 @@ export class TagsService {
 
     const audio = info.filter((x: any) => x["@type"] == "Audio");
 
-    if (audio.length > 0) {
+    // MediaInfo takes a few pictures and point clouds for sound: an extension
+    // that only pictures have is the better clue.
+    if (audio.length > 0 && !(ext && this._recommendedExt[ext]?.tag == "img")) {
       this.tag = "audio";
       return;
     }
@@ -48,6 +50,10 @@ export class TagsService {
       this.tag = this._recommendedExt[ext].tag;
       return;
     }
+  }
+
+  knows(ext: string) {
+    return ext in this._recommendedExt;
   }
 
   get integration() {
@@ -131,8 +137,11 @@ export class TagsService {
         for (const ext of exts) {
           // Some manifests name the kind of media ("image") rather than the tag:
           // <image is="…"> is no element, and nothing was decoded.
+          // A <video> needs an encoder the editor does not load, and a scene has
+          // to be drawn: both go to the canvas.
           const tag = filter.extension[ext];
-          this._recommendedExt[ext] = { "tag": tag == "image" ? "img" : tag };
+          const drawn = tag == "video" || filter.name == "btplay";
+          this._recommendedExt[ext] = { "tag": drawn ? "canvas" : tag == "image" ? "img" : tag };
         }
       }
     }

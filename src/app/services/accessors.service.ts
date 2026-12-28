@@ -12,7 +12,7 @@ import { MediainfoService } from './mediainfo.service';
 import { NGXLogger } from "ngx-logger";
 import { debug } from '../debug';
 import { AuthService } from './auth.service';
-import { SOLVER } from '../solver';
+import { REGISTRY, SOLVER, SOLVER_MINIMAL } from '../solver';
 
 @Injectable({
   providedIn: 'root'
@@ -223,7 +223,10 @@ export class AccessorsService {
   setRecommended() {
     // Accessors declare their extensions in lower case (as GPAC compares
     // them), so MARBLES.TIF has to be looked up as "tif".
-    const ext = (this.source_option == 'local'? this.filename.split('.').pop() : this._src.split('.').pop())?.toLowerCase();
+    const parts = (this.source_option == 'local' ? this.filename : this._src).toLowerCase().split('.');
+    // scan.nii.gz is known as "nii.gz", not as "gz".
+    const double = parts.slice(-2).join('.');
+    const ext = parts.length > 2 && this.tags.knows(double) ? double : parts.pop();
     this.libs.setRecommended(this._mediainfo.info, ext);
     this.tags.setRecommended(this._mediainfo.info, ext);
 
@@ -252,7 +255,7 @@ export class AccessorsService {
       //Default libs
       this.setRecommended();
 
-      if (this.is_vscode) {
+      if (this.is_vscode && !this.onDemand) {
         // Ask the extension for the wasm of the recommended accessors. It
         // answers with wasmReady, and that is what emits readyEvent on this
         // path - without the request, nothing ever tells the preview to
@@ -354,8 +357,35 @@ export class AccessorsService {
   }
 
 
+  // The list the user has not touched is only a starting point (see
+  // LibrariesService.edited): the solver completes it from the registry.
+  private get onDemand() {
+    return this.is_vscode && !this.libs.edited && !this.options.script_directory;
+  }
+
+  // The accessor to name all the same: nothing in a scene asks for the one that
+  // plays it, another accessor also claims .vc2, and an animated MNG is only
+  // drawn when its own is there from the start.
+  private get named() {
+    return this.libs._slctLibs.find(x => ["btplay_1", "ffmpeg-vc2_1", "libmng_1"].includes(x.id));
+  }
+
+  private get accessors_attributes() {
+    if (!this.onDemand) {
+      return `using="${this._solver}" with="${this.with_template}"`;
+    }
+    // The minimal solver is enough for a picture or a sound, unless an
+    // accessor does not work with it.
+    const minimal = (this.tag == 'img' || this.tag == 'audio')
+      && this.libs._slctLibs.every((x: any) => !x.using || x.using.includes(SOLVER_MINIMAL));
+    const named = this.named;
+    return `using="${minimal ? SOLVER_MINIMAL : SOLVER}" registry="${REGISTRY}" patents="any"`
+      + (named ? ` with="${named.id}"` : '')
+      + (named?.id == 'btplay_1' ? ' interactive width="640" height="480"' : '');
+  }
+
   public get html_code() {
-    return `<${this.tag} is="${this.tags.is}" ${this.tag != 'canvas' ? "id=preview_tag" : ""} ${this.tag == 'canvas' ? 'data-url' : 'src'}="${this.is_vscode ? this._dataUrl : this._src}" using="${this._solver}" with="${this.with_template}" ${this.options.optionsStr} ${this.is_vscode && !this.options.script_directory ? 'script-directory="' + this.options.vsCodeScriptDirectory + '"' : ''} ${this.logs.logsStr} print="console" printErr="console" noCleanupOnExit=true >`;
+    return `<${this.tag} is="${this.tags.is}" ${this.tag != 'canvas' ? "id=preview_tag" : ""} ${this.tag == 'canvas' ? 'data-url' : 'src'}="${this.is_vscode ? this._dataUrl : this._src}" ${this.accessors_attributes} ${this.options.optionsStr} ${this.is_vscode && !this.onDemand && !this.options.script_directory ? 'script-directory="' + this.options.vsCodeScriptDirectory + '"' : ''} ${this.logs.logsStr} print="console" printErr="console" noCleanupOnExit=true >`;
   }
 
   public get id() {
